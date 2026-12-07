@@ -94,8 +94,11 @@ Decisions are the owner's, from the planning conversation of 7 December 2026. St
   Actions are written out as text for the owner to open on their phone. The bot token is read from the
   environment or the untracked `.env`.
 - **Run it:** `ZASTOR_TOKEN=... python scripts/serve.py [--telegram]`.
-- **Not built:** the phone launcher and desktop front ends. They are plain clients of `/v1/ask` over localhost
-  (a phone needs a tunnel or an on-device copy; that is a network-exposure decision that needs your review).
+- **Phone client:** drafted in `clients/android/` (Kotlin: `ZastorClient`, `ProposalIntents`) and reached over a USB
+  `adb reverse` tunnel, so nothing is exposed to the network. **Never compiled** and not yet copied into the launcher;
+  `tests/test_android_client.py` only checks its field names and rules against the real API. See `clients/android/README.md`,
+  which also lists where the launcher's current `perform()` differs from the confirm-first rule.
+- **Not built:** the desktop front end (a plain client of `/v1/ask`).
   The action allow-list is new: the launcher backend's list (and its docs) was not available in this
   environment, so it was not reused. Compare it with that list before relying on it.
 - **Limits:** one shared token, no per-device keys, no rate limiting, no TLS (loopback only); Telegram traffic

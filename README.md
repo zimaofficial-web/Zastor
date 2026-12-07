@@ -4,7 +4,7 @@ Zastor is **Zima's own language model**, built from scratch: tokenizer, architec
 retrieval (RAG) and inference. It is a general assistant in English and French. It is not a wrapper around
 another company's model.
 
-> **Status: milestone 6 of 6 (server, actions and Telegram; phone and desktop front ends not built).** There is code for the GRU / MoE-GRU models, their evaluation, a Kaggle comparison
+> **Status: milestone 6 of 6 (server, actions, Telegram; Android client drafted but not compiled; desktop front end not built).** There is code for the GRU / MoE-GRU models, their evaluation, a Kaggle comparison
 > notebook, **retrieval (RAG)** and an **off-by-default fallback interface**. **There is no trained model worth
 > using and no comparison result yet**: that needs real open data and a GPU. The fallback providers have never
 > talked to a real service. Only tiny smoke tests have run here.
@@ -41,6 +41,7 @@ external model cover what a small model cannot know. See [docs/DESIGN.md](docs/D
 | `zastor/server.py` | local-only API: `/v1/ask`, `/v1/action` (token, loopback only) |
 | `zastor/actions.py` | action allow-list: proposals for prefilled screens, nothing is run |
 | `zastor/telegram.py` | Telegram bot, owner only, text only |
+| `clients/android/` | Kotlin client and intent helper for the phone launcher (uncompiled draft, USB tunnel) |
 | `zastor/config.py` | settings from the environment or an untracked `.env` |
 | `zastor/evaluate.py` | held-out evaluation per language, in bits per byte |
 | `zastor/train.py` | deterministic, resumable training loop; safe checkpoints |
