@@ -35,7 +35,7 @@ Decisions are the owner's, from the planning conversation of 7 December 2026. St
 | 3 | MoE-GRU variant, evaluation set, comparison table | **done as code** (`zastor/moe.py`, `zastor/evaluate.py`, `notebooks/kaggle_compare.ipynb`, 57 tests). **No comparison result yet**: it needs real data and a GPU, see [RESULTS.md](RESULTS.md) |
 | 4 | Free-GPU notebooks with checkpoints | planned |
 | 5 | RAG over documents, fallback interface | **done as code** (`zastor/rag.py`, `zastor/fallback.py`, `zastor/assistant.py`, scripts, tests). The fallback providers have **never talked to a real service** (no key, no network here): see "Milestone 5 design" |
-| 6 | The Zima layer: allowlist, `/v1/ask`, phone, desktop, Telegram | planned |
+| 6 | The Zima layer: allowlist, `/v1/ask`, phone, desktop, Telegram | **server, actions and Telegram done as code**; the phone and desktop apps are not built (see "Milestone 6 design") |
 
 ## Milestone 3 design
 
@@ -76,6 +76,30 @@ Decisions are the owner's, from the planning conversation of 7 December 2026. St
   summarise. Coverage thresholds (0.6) are a first guess, not tuned on data. The Anthropic adapter defaults to
   `claude-opus-5-5` and the server-side refusal fallback (`ZASTOR_ANTHROPIC_REFUSAL_FALLBACK=0` turns it off);
   `ZASTOR_ANTHROPIC_MODEL` can name a cheaper model.
+
+## Milestone 6 design
+
+- **`zastor/server.py`** (standard library): `POST /v1/ask`, `POST /v1/action`, `GET /v1/health`. It refuses any
+  address except 127.0.0.1 / ::1 (no override: opening it up needs a review), needs `ZASTOR_TOKEN` (16+ characters,
+  constant-time compare), rejects requests with an `Origin` header or a non-loopback `Host` (browser pages, DNS
+  rebinding), sends no CORS headers, caps bodies at 16 KB and logs no request lines. Private search and
+  private-to-fallback are available only if the server was started with `--allow-private` *and* the request asks.
+- **`zastor/actions.py`**: the allow-list is `/call`, `/sms`, `/email`, `/open`. Each returns a *proposal*
+  (`tel:`, `sms:`, `mailto:`, `https:` URI, `needs_confirmation` always true) for a prefilled screen; the module
+  has no way to run, send or fetch anything (a test checks that). Proposals come only from a command the user typed:
+  answers, retrieved text and fallback output are never parsed for actions. `/open` is off until the owner lists
+  hosts in `ZASTOR_OPEN_HOSTS`. Control characters are rejected so a subject cannot smuggle mail headers.
+- **`zastor/telegram.py`**: answers only the owner's id in a private chat; everyone else is ignored silently.
+  Text only, no markup. Plain text never uses the fallback; `/outside <question>` does, for that question.
+  Actions are written out as text for the owner to open on their phone. The bot token is read from the
+  environment or the untracked `.env`.
+- **Run it:** `ZASTOR_TOKEN=... python scripts/serve.py [--telegram]`.
+- **Not built:** the phone launcher and desktop front ends. They are plain clients of `/v1/ask` over localhost
+  (a phone needs a tunnel or an on-device copy; that is a network-exposure decision that needs your review).
+  The action allow-list is new: the launcher backend's list (and its docs) was not available in this
+  environment, so it was not reused. Compare it with that list before relying on it.
+- **Limits:** one shared token, no per-device keys, no rate limiting, no TLS (loopback only); Telegram traffic
+  passes through Telegram's servers, so use it for questions you would accept sending there.
 
 ## Environment note
 

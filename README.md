@@ -4,7 +4,7 @@ Zastor is **Zima's own language model**, built from scratch: tokenizer, architec
 retrieval (RAG) and inference. It is a general assistant in English and French. It is not a wrapper around
 another company's model.
 
-> **Status: milestone 5 of 6.** There is code for the GRU / MoE-GRU models, their evaluation, a Kaggle comparison
+> **Status: milestone 6 of 6 (server, actions and Telegram; phone and desktop front ends not built).** There is code for the GRU / MoE-GRU models, their evaluation, a Kaggle comparison
 > notebook, **retrieval (RAG)** and an **off-by-default fallback interface**. **There is no trained model worth
 > using and no comparison result yet**: that needs real open data and a GPU. The fallback providers have never
 > talked to a real service. Only tiny smoke tests have run here.
@@ -38,6 +38,9 @@ external model cover what a small model cannot know. See [docs/DESIGN.md](docs/D
 | `zastor/rag.py` | passages and BM25 search with sources and licences (standard library) |
 | `zastor/assistant.py` | the policy: answer from sources, else (only if allowed) the fallback |
 | `zastor/fallback.py` | fallback providers (Gemini, Anthropic); off by default |
+| `zastor/server.py` | local-only API: `/v1/ask`, `/v1/action` (token, loopback only) |
+| `zastor/actions.py` | action allow-list: proposals for prefilled screens, nothing is run |
+| `zastor/telegram.py` | Telegram bot, owner only, text only |
 | `zastor/config.py` | settings from the environment or an untracked `.env` |
 | `zastor/evaluate.py` | held-out evaluation per language, in bits per byte |
 | `zastor/train.py` | deterministic, resumable training loop; safe checkpoints |
@@ -46,6 +49,7 @@ external model cover what a small model cannot know. See [docs/DESIGN.md](docs/D
 | `scripts/check_secrets.py` | fails CI if a file looks like it holds a key |
 | `scripts/fetch_wikipedia.py` | small CC-BY-SA sample of Wikipedia intros (run where the network allows it) |
 | `scripts/build_index.py` | build the search index from the corpus (open and private kept in separate files) |
+| `scripts/serve.py` | run the local API (and the Telegram bot) |
 | `scripts/ask.py` | ask a question; shows the sources and whether anything left this machine |
 | `scripts/train.py` | tokenizer + training from the corpus or a text file; re-run to resume |
 | `tests/` | `python -m unittest discover -s tests` (no network, no GPU; PyTorch tests need torch) |

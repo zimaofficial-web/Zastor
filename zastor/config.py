@@ -53,7 +53,12 @@ class Settings:
         self.anthropic_refusal_fallback = merged.get("ZASTOR_ANTHROPIC_REFUSAL_FALLBACK", "1") != "0"
         self.fallback_max_tokens = int(merged.get("ZASTOR_FALLBACK_MAX_TOKENS", "1500"))
         self.fallback_timeout = float(merged.get("ZASTOR_FALLBACK_TIMEOUT", "30"))
+        self.zima_token = merged.get("ZASTOR_TOKEN", "")
+        self.telegram_token = merged.get("TELEGRAM_BOT_TOKEN", "")
+        self.telegram_owner_id = merged.get("TELEGRAM_OWNER_ID", "")
+        self.open_hosts = tuple(h.strip() for h in merged.get("ZASTOR_OPEN_HOSTS", "").split(",") if h.strip())
 
     def __repr__(self):
         return (f"Settings(fallback={self.fallback!r}, gemini_key={'set' if self.gemini_key else 'unset'}, "
-                f"anthropic_key={'set' if self.anthropic_key else 'unset'})")
+                f"anthropic_key={'set' if self.anthropic_key else 'unset'}, "
+                f"zima_token={'set' if self.zima_token else 'unset'}, telegram={'set' if self.telegram_token else 'unset'})")
