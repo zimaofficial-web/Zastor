@@ -4,9 +4,9 @@ Zastor is **Zima's own language model**, built from scratch: tokenizer, architec
 retrieval (RAG) and inference. It is a general assistant in English and French. It is not a wrapper around
 another company's model.
 
-> **Status: milestone 1 of 6.** There is no model yet. What exists is the foundation: repository safeguards,
-> a from-scratch tokenizer, and a data pipeline that tracks every document's licence. Nothing here has been
-> trained or run on a GPU.
+> **Status: milestone 2 of 6.** There is a GRU baseline and a resumable training loop, but **no trained model
+> worth using**: it has only been trained on a few-KB smoke-test text, where it memorises. No real open data
+> has been downloaded yet, and nothing has run on a GPU.
 
 ## Honest expectations
 
@@ -32,17 +32,25 @@ external model cover what a small model cannot know. See [docs/DESIGN.md](docs/D
 | Path | What |
 |---|---|
 | `zastor/tokenizer.py` | byte-level BPE tokenizer, standard library only |
+| `zastor/model.py` | GRU baseline language model (PyTorch) |
+| `zastor/train.py` | deterministic, resumable training loop; safe checkpoints |
 | `zastor/data.py` | corpus with per-document source and licence; open and private kept apart |
 | `zastor/secrets.py` | credential patterns (repository scan and data filter) |
 | `scripts/check_secrets.py` | fails CI if a file looks like it holds a key |
-| `tests/` | `python -m unittest discover -s tests` (no network, no GPU, no dependencies) |
+| `scripts/fetch_wikipedia.py` | small CC-BY-SA sample of Wikipedia intros (run where the network allows it) |
+| `scripts/train.py` | tokenizer + training from the corpus or a text file; re-run to resume |
+| `tests/` | `python -m unittest discover -s tests` (no network, no GPU; PyTorch tests need torch) |
 | `docs/` | design and data policy |
 
 ## Try it
 
 ```bash
-python -m unittest discover -s tests
+python -m unittest discover -s tests        # PyTorch tests are skipped if torch is not installed
 python scripts/check_secrets.py
+
+# with PyTorch installed:
+python scripts/fetch_wikipedia.py --lang en --articles 2000   # and --lang fr
+python scripts/train.py --data data --out checkpoints/baseline
 ```
 
 ```python

@@ -31,11 +31,17 @@ Decisions are the owner's, from the planning conversation of 7 December 2026. St
 |---|---|---|
 | 0 | Repository skeleton, secret scan in CI, `.gitignore`, licence policy | **done** |
 | 1 | Own BPE tokenizer, data pipeline with licence tracking | **done** (tokenizer training is the simple version: fine for a sampled corpus, will need a faster implementation or sampling for very large data) |
-| 2 | GRU baseline model in PyTorch, tiny CPU training run | planned |
+| 2 | GRU baseline model in PyTorch, tiny CPU training run | **done as code** (model, resumable loop, tests, scripts). **Not yet trained on real data**: the cloud session cannot reach any dataset host, so only a smoke test on a few-KB fixture was run |
 | 3 | MoE-GRU variant, evaluation set, comparison table | planned |
 | 4 | Free-GPU notebooks with checkpoints | planned |
 | 5 | RAG over documents, fallback interface | planned |
 | 6 | The Zima layer: allowlist, `/v1/ask`, phone, desktop, Telegram | planned |
+
+## Environment note
+
+The cloud session's network allows package registries only. Dataset hosts (Hugging Face, Wikipedia,
+Gutenberg) are blocked there, and a request to allow `en`/`fr.wikipedia.org` was declined. Real data has to
+be fetched where the network allows it: the owner's computer, Kaggle or Colab.
 
 ## Open
 

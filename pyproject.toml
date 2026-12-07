@@ -3,10 +3,10 @@ name = "zastor"
 version = "0.0.1"
 description = "Zastor: Zima's own language model, built from scratch."
 requires-python = ">=3.10"
-dependencies = []          # milestones 0-1 use the standard library only
+dependencies = []          # the tokenizer and data pipeline use the standard library only
 
 [project.optional-dependencies]
-train = ["torch"]          # from milestone 2
+train = ["torch"]          # milestone 2 onwards
 
 [tool.setuptools]
 packages = ["zastor"]

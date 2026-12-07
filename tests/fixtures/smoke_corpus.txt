@@ -1,0 +1,15 @@
+Zima is a personal assistant. It helps you open apps, set timers and alarms, and search the web.
+Zima est un assistant personnel. Il t'aide à ouvrir des applications, régler des minuteurs et des alarmes, et chercher sur le web.
+The assistant never calls or sends a message by itself. It opens a prefilled screen and you press the button.
+L'assistant n'appelle jamais et n'envoie jamais de message tout seul. Il ouvre un écran déjà rempli et tu appuies sur le bouton.
+Set a timer for five minutes. The timer starts and the phone rings when the time is over.
+Mets un minuteur de cinq minutes. Le minuteur démarre et le téléphone sonne quand le temps est écoulé.
+What is the weather today? I cannot see the weather, but I can open a weather app or search the web for you.
+Quel temps fait-il aujourd'hui ? Je ne vois pas la météo, mais je peux ouvrir une application météo ou chercher sur le web.
+Open the camera. Open the music player. Open the settings. Open the calendar and show me tomorrow.
+Ouvre l'appareil photo. Ouvre le lecteur de musique. Ouvre les réglages. Ouvre le calendrier et montre-moi demain.
+Your data stays on your phone. Keys are kept in a private file and never shared with anyone.
+Tes données restent sur ton téléphone. Les clés sont gardées dans un fichier privé et ne sont partagées avec personne.
+A small model can be fluent and still be wrong, so facts should come from documents that the assistant can show you.
+Un petit modèle peut parler couramment et pourtant se tromper, donc les faits doivent venir de documents que l'assistant peut te montrer.
+Good morning. How can I help you today? Bonjour. Comment puis-je t'aider aujourd'hui ?
