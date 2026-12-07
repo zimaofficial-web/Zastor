@@ -1,0 +1,34 @@
+# Secrets: keys live in a .env kept OUT of Git (this repository is public)
+.env
+*.env
+!.env.example
+
+# Data: open corpora are downloaded, private data never enters the repository
+data/
+private/
+*.jsonl
+!tests/fixtures/*.jsonl
+
+# Model weights and training output (weights fine-tuned on private data must never be published)
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.bin
+*.gguf
+checkpoints/
+runs/
+wandb/
+
+# Local databases, notebooks output, caches
+*.db
+*.sqlite
+*.sqlite3
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+Thumbs.db

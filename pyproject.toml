@@ -1,0 +1,12 @@
+[project]
+name = "zastor"
+version = "0.0.1"
+description = "Zastor: Zima's own language model, built from scratch."
+requires-python = ">=3.10"
+dependencies = []          # milestones 0-1 use the standard library only
+
+[project.optional-dependencies]
+train = ["torch"]          # from milestone 2
+
+[tool.setuptools]
+packages = ["zastor"]
