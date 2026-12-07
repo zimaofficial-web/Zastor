@@ -28,6 +28,8 @@ OPEN_LICENSES = {
 }
 SHARE_ALIKE = {"cc-by-sa-4.0", "cc-by-sa-3.0"}
 PRIVATE_LICENSE = "private"
+# Text written by a model is never added to a corpus: not by the fallback, not by Zastor itself.
+MODEL_OUTPUT_LICENSES = {"fallback", "model-output", "ai-generated", "llm-output", "synthetic"}
 
 LANGUAGES = ("en", "fr")
 MIN_CHARS = 20
@@ -71,6 +73,8 @@ class Corpus:
     def add(self, text, *, source, license, lang, private=False):
         """Add one document. Returns "added" or the reason it was refused."""
         license = license.strip().lower()
+        if license in MODEL_OUTPUT_LICENSES or source.strip().lower().startswith(("fallback", "model-output")):
+            return "model_output_not_allowed"
         if private:
             if license != PRIVATE_LICENSE:
                 return "private_needs_private_license"

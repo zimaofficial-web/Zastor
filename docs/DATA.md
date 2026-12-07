@@ -27,6 +27,20 @@ licences, public-domain books. Nothing is downloaded yet.
 - Free GPU services (Kaggle, Colab) run on someone else's servers. For private data use a private dataset or
   train locally; decide by how sensitive the data is. Nothing private is uploaded without the owner's say-so.
 
+## The fallback model
+
+An external model (Claude or Gemini) can answer when Zastor has no source. It is off unless the owner configures
+it, and it only runs for a question the user allowed it for.
+
+- **What is sent:** the question and up to 3 retrieved passages. **Private passages are not sent** unless
+  `--allow-private-to-fallback` (or `allow_private_to_fallback=True`) is given as well. Anything that looks like a
+  key or password stops the request.
+- **What comes back is never training data.** Providers' terms forbid training a competing model on their
+  outputs, and the corpus refuses it (`model_output_not_allowed`).
+- Keys live only in the environment or an untracked `.env` (`chmod 600`), travel in request headers, and never
+  appear in errors, reprs or logs.
+- The provider is outside this machine: whatever is sent is handled under that provider's terms.
+
 ## Both corpora
 
 - Text that looks like a credential is refused (`contains_secret`).

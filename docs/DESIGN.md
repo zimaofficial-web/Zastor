@@ -34,7 +34,7 @@ Decisions are the owner's, from the planning conversation of 7 December 2026. St
 | 2 | GRU baseline model in PyTorch, tiny CPU training run | **done as code** (model, resumable loop, tests, scripts). **Not yet trained on real data**: the cloud session cannot reach any dataset host, so only a smoke test on a few-KB fixture was run |
 | 3 | MoE-GRU variant, evaluation set, comparison table | **done as code** (`zastor/moe.py`, `zastor/evaluate.py`, `notebooks/kaggle_compare.ipynb`, 57 tests). **No comparison result yet**: it needs real data and a GPU, see [RESULTS.md](RESULTS.md) |
 | 4 | Free-GPU notebooks with checkpoints | planned |
-| 5 | RAG over documents, fallback interface | planned |
+| 5 | RAG over documents, fallback interface | **done as code** (`zastor/rag.py`, `zastor/fallback.py`, `zastor/assistant.py`, scripts, tests). The fallback providers have **never talked to a real service** (no key, no network here): see "Milestone 5 design" |
 | 6 | The Zima layer: allowlist, `/v1/ask`, phone, desktop, Telegram | planned |
 
 ## Milestone 3 design
@@ -51,6 +51,31 @@ Decisions are the owner's, from the planning conversation of 7 December 2026. St
   smallest and largest expert share. Reported losses never include it.
 - **Limits:** experts run in a Python loop (fine for research, not fast); no capacity limit or token dropping; a
   single seed per comparison. MoE keeps all experts in memory, which matters on a phone.
+
+## Milestone 5 design
+
+- **RAG** (`zastor/rag.py`, standard library only): documents are cut into passages (paragraph and sentence
+  borders, small overlap) and ranked with BM25. Each passage keeps its source and licence, so every answer can
+  cite where it came from. No model is involved, so it works offline on the phone. `coverage` (0 to 1, how much of the
+  question a passage covers, weighting rare words more) is the signal for "I have a source" or "I don't".
+- **Answering from sources** (`zastor/assistant.py`): by default *extractive*: the answer is the matching
+  sentences quoted with [n] citations, so it cannot invent anything. When Zastor's own model is good enough, a
+  `generator` can write the answer from the passages instead.
+- **Fallback** (`zastor/fallback.py`): one interface, Gemini (standard library, ported from the launcher) and
+  Anthropic (the official SDK, imported only when used). **Off by default.** It is used only when (1) the owner
+  set `ZASTOR_FALLBACK` in an untracked `.env`, (2) the user allowed it for *that* question, and (3) Zastor has no
+  source. Private passages are not sent unless allowed separately; text that looks like a credential is never
+  sent; the answer reports what was sent as counts, never text.
+- **No training on outside answers:** `Corpus.add` refuses text labelled as fallback or model output, in both
+  corpora. The assistant has no path that writes to a corpus.
+- **Prompt injection:** retrieved text is treated as data: control tokens and tags that could close the quoted
+  block are stripped, and the fallback's system prompt says passages are untrusted. The answer is text only.
+  Actions stay behind the allowlist (milestone 6).
+- **Known limits:** BM25 matches words, not meaning (no stemming across languages: "capital" does not match
+  "capitale"); a question in French finds French passages. The extractive answer quotes sentences, it does not
+  summarise. Coverage thresholds (0.6) are a first guess, not tuned on data. The Anthropic adapter defaults to
+  `claude-opus-5-5` and the server-side refusal fallback (`ZASTOR_ANTHROPIC_REFUSAL_FALLBACK=0` turns it off);
+  `ZASTOR_ANTHROPIC_MODEL` can name a cheaper model.
 
 ## Environment note
 

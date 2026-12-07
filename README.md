@@ -4,10 +4,10 @@ Zastor is **Zima's own language model**, built from scratch: tokenizer, architec
 retrieval (RAG) and inference. It is a general assistant in English and French. It is not a wrapper around
 another company's model.
 
-> **Status: milestone 3 of 6.** The code for a GRU baseline, a GRU with a dense feed-forward block, and the MoE-GRU
-> exists, with a fair evaluation (bits per byte per language) and a Kaggle notebook to compare them. **There is
-> no trained model worth using and no comparison result yet**: it needs real open data and a GPU. Nothing has
-> run on a GPU, and only tiny smoke tests have run here.
+> **Status: milestone 5 of 6.** There is code for the GRU / MoE-GRU models, their evaluation, a Kaggle comparison
+> notebook, **retrieval (RAG)** and an **off-by-default fallback interface**. **There is no trained model worth
+> using and no comparison result yet**: that needs real open data and a GPU. The fallback providers have never
+> talked to a real service. Only tiny smoke tests have run here.
 
 ## Honest expectations
 
@@ -35,12 +35,18 @@ external model cover what a small model cannot know. See [docs/DESIGN.md](docs/D
 | `zastor/tokenizer.py` | byte-level BPE tokenizer, standard library only |
 | `zastor/model.py` | GRU baseline language model (PyTorch) |
 | `zastor/moe.py` | GRU + dense FFN, and the MoE-GRU (router, experts, balance loss) |
+| `zastor/rag.py` | passages and BM25 search with sources and licences (standard library) |
+| `zastor/assistant.py` | the policy: answer from sources, else (only if allowed) the fallback |
+| `zastor/fallback.py` | fallback providers (Gemini, Anthropic); off by default |
+| `zastor/config.py` | settings from the environment or an untracked `.env` |
 | `zastor/evaluate.py` | held-out evaluation per language, in bits per byte |
 | `zastor/train.py` | deterministic, resumable training loop; safe checkpoints |
 | `zastor/data.py` | corpus with per-document source and licence; open and private kept apart |
 | `zastor/secrets.py` | credential patterns (repository scan and data filter) |
 | `scripts/check_secrets.py` | fails CI if a file looks like it holds a key |
 | `scripts/fetch_wikipedia.py` | small CC-BY-SA sample of Wikipedia intros (run where the network allows it) |
+| `scripts/build_index.py` | build the search index from the corpus (open and private kept in separate files) |
+| `scripts/ask.py` | ask a question; shows the sources and whether anything left this machine |
 | `scripts/train.py` | tokenizer + training from the corpus or a text file; re-run to resume |
 | `tests/` | `python -m unittest discover -s tests` (no network, no GPU; PyTorch tests need torch) |
 | `docs/` | design and data policy |
@@ -50,6 +56,10 @@ external model cover what a small model cannot know. See [docs/DESIGN.md](docs/D
 ```bash
 python -m unittest discover -s tests        # PyTorch tests are skipped if torch is not installed
 python scripts/check_secrets.py
+
+python scripts/build_index.py --data data
+python scripts/ask.py "What is the capital of France?"       # sources only; nothing leaves this machine
+python scripts/ask.py "..." --allow-fallback                 # this one question may go to the fallback
 
 # with PyTorch installed:
 python scripts/fetch_wikipedia.py --lang en --articles 2000   # and --lang fr
