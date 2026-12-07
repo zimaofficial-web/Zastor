@@ -4,7 +4,7 @@ Zastor is **Zima's own language model**, built from scratch: tokenizer, architec
 retrieval (RAG) and inference. It is a general assistant in English and French. It is not a wrapper around
 another company's model.
 
-> **Status: milestone 6 of 6 (server, actions, Telegram; Android client drafted but not compiled; desktop front end not built).** There is code for the GRU / MoE-GRU models, their evaluation, a Kaggle comparison
+> **Status: milestone 6 of 6 (server, actions, Telegram, terminal chat; Android client drafted but not compiled).** There is code for the GRU / MoE-GRU models, their evaluation, a Kaggle comparison
 > notebook, **retrieval (RAG)** and an **off-by-default fallback interface**. **There is no trained model worth
 > using and no comparison result yet**: that needs real open data and a GPU. The fallback providers have never
 > talked to a real service. Only tiny smoke tests have run here.
@@ -50,6 +50,7 @@ external model cover what a small model cannot know. See [docs/DESIGN.md](docs/D
 | `scripts/check_secrets.py` | fails CI if a file looks like it holds a key |
 | `scripts/fetch_wikipedia.py` | small CC-BY-SA sample of Wikipedia intros (run where the network allows it) |
 | `scripts/build_index.py` | build the search index from the corpus (open and private kept in separate files) |
+| `scripts/chat.py` | terminal chat with Zima (desktop front end) |
 | `scripts/serve.py` | run the local API (and the Telegram bot) |
 | `scripts/ask.py` | ask a question; shows the sources and whether anything left this machine |
 | `scripts/train.py` | tokenizer + training from the corpus or a text file; re-run to resume |

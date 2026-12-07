@@ -98,7 +98,10 @@ Decisions are the owner's, from the planning conversation of 7 December 2026. St
   `adb reverse` tunnel, so nothing is exposed to the network. **Never compiled** and not yet copied into the launcher;
   `tests/test_android_client.py` only checks its field names and rules against the real API. See `clients/android/README.md`,
   which also lists where the launcher's current `perform()` differs from the confirm-first rule.
-- **Not built:** the desktop front end (a plain client of `/v1/ask`).
+- **Desktop:** `zastor/chat.py` and `scripts/chat.py`, a terminal chat against the local API (token from the environment or `.env`).
+  Plain text stays on Zastor's sources; `/outside` allows the fallback for that question; action proposals are shown
+  and only `mailto:` / `https:` can be opened on the computer, after a `y`. Not built: a windowed or web UI (a web page
+  would need the server to accept an `Origin` header, which needs a review).
   The action allow-list is new: the launcher backend's list (and its docs) was not available in this
   environment, so it was not reused. Compare it with that list before relying on it.
 - **Limits:** one shared token, no per-device keys, no rate limiting, no TLS (loopback only); Telegram traffic
