@@ -4,9 +4,10 @@ Zastor is **Zima's own language model**, built from scratch: tokenizer, architec
 retrieval (RAG) and inference. It is a general assistant in English and French. It is not a wrapper around
 another company's model.
 
-> **Status: milestone 2 of 6.** There is a GRU baseline and a resumable training loop, but **no trained model
-> worth using**: it has only been trained on a few-KB smoke-test text, where it memorises. No real open data
-> has been downloaded yet, and nothing has run on a GPU.
+> **Status: milestone 3 of 6.** The code for a GRU baseline, a GRU with a dense feed-forward block, and the MoE-GRU
+> exists, with a fair evaluation (bits per byte per language) and a Kaggle notebook to compare them. **There is
+> no trained model worth using and no comparison result yet**: it needs real open data and a GPU. Nothing has
+> run on a GPU, and only tiny smoke tests have run here.
 
 ## Honest expectations
 
@@ -33,6 +34,8 @@ external model cover what a small model cannot know. See [docs/DESIGN.md](docs/D
 |---|---|
 | `zastor/tokenizer.py` | byte-level BPE tokenizer, standard library only |
 | `zastor/model.py` | GRU baseline language model (PyTorch) |
+| `zastor/moe.py` | GRU + dense FFN, and the MoE-GRU (router, experts, balance loss) |
+| `zastor/evaluate.py` | held-out evaluation per language, in bits per byte |
 | `zastor/train.py` | deterministic, resumable training loop; safe checkpoints |
 | `zastor/data.py` | corpus with per-document source and licence; open and private kept apart |
 | `zastor/secrets.py` | credential patterns (repository scan and data filter) |
@@ -50,7 +53,8 @@ python scripts/check_secrets.py
 
 # with PyTorch installed:
 python scripts/fetch_wikipedia.py --lang en --articles 2000   # and --lang fr
-python scripts/train.py --data data --out checkpoints/baseline
+python scripts/train.py --data data --out checkpoints/gru                      # baseline
+python scripts/train.py --data data --out checkpoints/moe --arch moe --experts 8   # MoE-GRU
 ```
 
 ```python

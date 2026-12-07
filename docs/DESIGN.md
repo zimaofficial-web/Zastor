@@ -32,10 +32,25 @@ Decisions are the owner's, from the planning conversation of 7 December 2026. St
 | 0 | Repository skeleton, secret scan in CI, `.gitignore`, licence policy | **done** |
 | 1 | Own BPE tokenizer, data pipeline with licence tracking | **done** (tokenizer training is the simple version: fine for a sampled corpus, will need a faster implementation or sampling for very large data) |
 | 2 | GRU baseline model in PyTorch, tiny CPU training run | **done as code** (model, resumable loop, tests, scripts). **Not yet trained on real data**: the cloud session cannot reach any dataset host, so only a smoke test on a few-KB fixture was run |
-| 3 | MoE-GRU variant, evaluation set, comparison table | planned |
+| 3 | MoE-GRU variant, evaluation set, comparison table | **done as code** (`zastor/moe.py`, `zastor/evaluate.py`, `notebooks/kaggle_compare.ipynb`, 57 tests). **No comparison result yet**: it needs real data and a GPU, see [RESULTS.md](RESULTS.md) |
 | 4 | Free-GPU notebooks with checkpoints | planned |
 | 5 | RAG over documents, fallback interface | planned |
 | 6 | The Zima layer: allowlist, `/v1/ask`, phone, desktop, Telegram | planned |
+
+## Milestone 3 design
+
+- **Model:** every layer is a GRU (carries the state) followed by a feed-forward block (dense, or a mixture of experts
+  with top-k routing). Residual connections and pre-norm around both. The recurrent state stays small and fixed.
+- **Three models, compared fairly:** `gru` (baseline), `dense` (GRU + dense FFN with the compute of the MoE, the
+  control) and `moe`. Same data, same tokenizer, same steps, same seed.
+- **Evaluation set:** about 5% of the *documents*, chosen by a hash of the document id (both languages included,
+  never trained on, never used for the tokenizer). Scored per language in **bits per byte**, which does not depend on
+  the tokenizer. A first version of the training script held out the last 5% of the token stream instead, which was
+  French only; that was fixed in milestone 3, and scores from before it are not comparable.
+- **Expert collapse:** a load-balancing loss (weight 0.01) keeps experts in use, and the training log shows the
+  smallest and largest expert share. Reported losses never include it.
+- **Limits:** experts run in a Python loop (fine for research, not fast); no capacity limit or token dropping; a
+  single seed per comparison. MoE keeps all experts in memory, which matters on a phone.
 
 ## Environment note
 

@@ -41,6 +41,12 @@ def doc_id(text):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def is_heldout(ident, percent=5):
+    """True for about `percent`% of documents, chosen by a hash of the id: the same documents every time,
+    whatever the order they were added in, and both languages end up in the held-out set."""
+    return int(ident, 16) % 100 < percent
+
+
 class Corpus:
     def __init__(self, root, languages=LANGUAGES):
         self.root = root

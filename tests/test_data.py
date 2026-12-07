@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from zastor.data import Corpus  # noqa: E402
+from zastor.data import Corpus, doc_id, is_heldout  # noqa: E402
 
 GOOD = "Zima is a personal assistant that helps with everyday tasks."
 
@@ -78,6 +78,14 @@ class CorpusTest(unittest.TestCase):
         self.assertEqual(report["documents"], 2)
         self.assertEqual(report["share_alike_documents"], 1)
         self.assertEqual(report["by_language"], {"en": 1, "fr": 1})
+
+    def test_held_out_split_is_stable_and_about_the_right_size(self):
+        ids = [doc_id(f"document number {i} with some text") for i in range(2000)]
+        flags = [is_heldout(i, 5) for i in ids]
+        self.assertEqual(flags, [is_heldout(i, 5) for i in ids])           # the same every time
+        self.assertTrue(80 < sum(flags) < 125, sum(flags))                  # about 5% of 2000
+        self.assertFalse(any(is_heldout(i, 0) for i in ids))
+        self.assertTrue(all(is_heldout(i, 100) for i in ids))
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass
 
 import torch
 
-from .model import GRUConfig, GRULM
+from .factory import build_model
 
 
 @dataclass
@@ -33,6 +33,7 @@ class TrainConfig:
     eval_every: int = 100
     eval_batches: int = 8
     checkpoint_every: int = 100
+    aux_weight: float = 0.01          # weight of the expert-balance loss (only used by MoE models)
     max_seconds: float = 0.0          # 0 = no time limit
 
 
@@ -101,7 +102,7 @@ def load_checkpoint(path, device="cpu"):
 
 def load_model(path, device="cpu"):
     state = load_checkpoint(path, device)
-    model = GRULM(GRUConfig.from_dict(state["model_config"])).to(device)
+    model = build_model(state["model_config"]).to(device)
     model.load_state_dict(state["model"])
     return model.eval()
 
@@ -138,8 +139,11 @@ def train(model, train_ids, val_ids, cfg, checkpoint=None, device=None, log=prin
             group["lr"] = lr_at(step, cfg)
         x, y = get_batch(train_ids, cfg, step, device)
         _, _, loss = model(x, targets=y)
+        total = loss                                            # `loss` stays the plain cross-entropy for reports
+        if cfg.aux_weight and getattr(model, "moe_layers", None):
+            total = loss + cfg.aux_weight * model.last_aux      # keeps the experts balanced
         optimizer.zero_grad(set_to_none=True)
-        loss.backward()
+        total.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.grad_clip)
         optimizer.step()
         step += 1
@@ -147,7 +151,12 @@ def train(model, train_ids, val_ids, cfg, checkpoint=None, device=None, log=prin
         if step % cfg.eval_every == 0 or step == stop:
             val_loss = evaluate(model, val_ids, cfg, device)
             history.append((step, train_loss, val_loss))
-            log(f"step {step:5d}  train {train_loss:.3f}  val {val_loss:.3f}  ppl {math.exp(min(val_loss, 20)):.1f}")
+            extra = ""
+            loads = getattr(model, "expert_loads", lambda: None)()
+            if loads:
+                share = torch.stack(loads).mean(dim=0)           # average over layers (last training pass)
+                extra = f"  experts min/max share {float(share.min()):.2f}/{float(share.max()):.2f}"
+            log(f"step {step:5d}  train {train_loss:.3f}  val {val_loss:.3f}  ppl {math.exp(min(val_loss, 20)):.1f}{extra}")
         out_of_time = cfg.max_seconds and time.time() - started > cfg.max_seconds
         if checkpoint and (step % cfg.checkpoint_every == 0 or step == stop or out_of_time):
             save_checkpoint(checkpoint, model, optimizer, step, cfg)
